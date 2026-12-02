@@ -20,7 +20,29 @@
 :root{color-scheme:light;--bg:#F5F5F7;--surface:#fff;--text:#1D1D1F;--text-2:#6E6E73;--line:rgba(60,60,67,.12);--accent:#FF7A08;--ease:cubic-bezier(.2,.7,.2,1)}
 /* sempre claro (como o app, v29) */
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-#app{position:fixed;inset:0;width:100%;height:100%;border:0;padding-top:env(safe-area-inset-top);box-sizing:border-box;background:var(--bg)}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;padding-top:env(safe-area-inset-top);box-sizing:border-box;background:var(--bg);opacity:0;transition:opacity .22s var(--ease)}
+/* v99b: enquanto o app carrega (Cmd+R, abrir), a casca mostra o esqueleto da tela no lugar da página branca do Google */
+#app{pointer-events:none}body.pronto #app{opacity:1;pointer-events:auto}
+#carga{position:fixed;inset:0;z-index:5;pointer-events:none;transition:opacity .22s var(--ease);
+ background:radial-gradient(55% 45% at 12% 8%,rgba(255,176,97,.30),transparent 70%),radial-gradient(45% 40% at 92% 22%,rgba(255,122,8,.13),transparent 72%),radial-gradient(60% 45% at 45% 88%,rgba(140,170,255,.12),transparent 72%),var(--bg)}
+body.pronto #carga{opacity:0}
+#carga i{display:block;background:#E8E8ED;border-radius:7px;animation:pulsa 1.2s ease-in-out infinite}
+#carga .c{position:absolute;background:rgba(255,255,255,.84);border-radius:22px;box-shadow:0 1px 2px rgba(30,30,42,.04),0 8px 24px rgba(30,30,42,.06);padding:20px;box-sizing:border-box;display:grid;gap:12px;align-content:start}
+#carga .lat{display:none}
+#carga .top{left:16px;right:16px;top:calc(14px + env(safe-area-inset-top));height:44px;background:none;box-shadow:none;padding:6px 4px}
+#carga .k1{left:16px;right:16px;top:calc(76px + env(safe-area-inset-top));height:216px}
+#carga .k2{left:16px;right:16px;top:calc(308px + env(safe-area-inset-top));height:128px}
+#carga .k3{left:16px;right:16px;top:calc(452px + env(safe-area-inset-top));height:128px}
+#carga .abas{left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(360px,calc(100% - 32px));height:58px;border-radius:30px}
+@media (min-width:761px){
+ #carga .lat{display:grid;left:16px;top:16px;bottom:16px;width:240px;gap:16px}
+ #carga .top{left:288px;right:24px;top:22px;padding:8px 0}
+ #carga .k1{left:288px;right:24px;top:84px;height:220px}
+ #carga .k2{left:288px;right:calc(50% - 120px);top:320px;height:170px}
+ #carga .k3{left:calc(50% + 144px);right:24px;top:320px;height:170px}
+ #carga .abas{display:none}
+}
+@keyframes pulsa{50%{opacity:.45}}
 #aviso{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;background:var(--surface);color:var(--text);
  border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(30,30,42,.16);padding:14px 14px 14px 16px;display:flex;gap:12px;align-items:center;
  transform:translateY(16px);opacity:0;transition:transform .28s var(--ease),opacity .28s var(--ease);z-index:10}
@@ -30,11 +52,19 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/
 #aviso button{border:0;border-radius:10px;height:40px;padding:0 14px;font:inherit;font-weight:600;cursor:pointer;transition:transform .12s var(--ease)}
 #aviso button:active{transform:scale(.97)}
 #sim{background:var(--text);color:var(--bg)}#nao{background:transparent;color:var(--text-2);padding:0 8px!important}
-@media (prefers-reduced-motion:reduce){#aviso{transition:none}}
+@media (prefers-reduced-motion:reduce){#aviso,#app,#carga{transition:none}#carga i{animation:none}}
 </style>
 </head>
 <body>
-<iframe id="app" title="Projeto Vida - Financeiro" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
+<div id="carga" aria-hidden="true">
+ <div class="c lat"><i style="height:34px;width:70%"></i><i style="height:12px;width:40%;margin-top:14px"></i><i style="height:16px;width:62%"></i><i style="height:16px;width:48%"></i><i style="height:16px;width:56%"></i><i style="height:12px;width:40%;margin-top:14px"></i><i style="height:16px;width:58%"></i><i style="height:16px;width:50%"></i><i style="height:16px;width:64%"></i></div>
+ <div class="c top"><i style="height:28px;width:180px"></i></div>
+ <div class="c k1"><i style="height:14px;width:30%"></i><i style="height:34px;width:46%"></i><i style="height:14px;width:62%"></i><i style="height:60px;width:100%;margin-top:8px"></i></div>
+ <div class="c k2"><i style="height:14px;width:40%"></i><i style="height:26px;width:55%"></i><i style="height:12px;width:70%"></i></div>
+ <div class="c k3"><i style="height:14px;width:40%"></i><i style="height:26px;width:55%"></i><i style="height:12px;width:70%"></i></div>
+ <div class="c abas"></div>
+</div>
+<iframe id="app" aria-busy="true" title="Projeto Vida - Financeiro" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
 <div id="aviso" role="dialog" aria-live="polite" hidden><div class="t"><b id="av-t"></b><small id="av-s"></small></div><button id="nao" type="button">Agora não</button><button id="sim" type="button"></button></div>
 <script>
 (function () {
@@ -64,6 +94,12 @@ var instalado = window.matchMedia('(display-mode: standalone)').matches || windo
 var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 var podePush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 var reg = null, appJanela = null, appOrigem = null, estado = null;
+// v99b: tira o esqueleto quando o app pinta a 1ª tela (ou, no máximo, 2,5 s depois de responder)
+var revelado = false;
+function revelar() { if (revelado) return; revelado = true; document.body.classList.add('pronto'); $('app').removeAttribute('aria-busy'); setTimeout(function () { var c = $('carga'); if (c) c.remove(); }, 400); }
+// v99b: a tela aberta (Início, Lançamentos…) fica guardada NESTA aba: Cmd+R volta nela; abrir de novo começa no Início
+function lerRota() { try { var r = sessionStorage.getItem('pvf_rota') || ''; return /^[a-z]{2,20}$/.test(r) ? r : ''; } catch (e) { return ''; } }
+function gravarRota(r) { try { if (r === '') sessionStorage.removeItem('pvf_rota'); else if (typeof r === 'string' && /^[a-z]{2,20}$/.test(r)) sessionStorage.setItem('pvf_rota', r); } catch (e) { } }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function (r) { reg = r; }).catch(function () { });
 
 function mostrar(t, s, botao, acao) {
@@ -77,6 +113,7 @@ naoPadrao();
 var appRespondeu = false;
 setTimeout(function () {
   if (appRespondeu) return;
+  revelar();
   mostrar('O app não abriu aqui', 'Abra direto no navegador; seus dados continuam protegidos pelo login.', 'Abrir o app', function () { location.href = URL_APP; });
   $('nao').textContent = 'Tentar de novo'; $('nao').onclick = function () { location.reload(); };
 }, 15000);
@@ -121,7 +158,9 @@ window.addEventListener('message', function (ev) {
   try { if (!ev.source || ev.source.top !== window) return; } catch (e) { return; }   // v30: só o app que está DENTRO desta moldura
   appJanela = ev.source; appOrigem = ev.origin;
   if (!appRespondeu) { appRespondeu = true; naoPadrao(); if (!estado) esconder(); }
-  if (m.tipo === 'app-pronto') { var ss = lerSessao(); return paraApp({ tipo: 'casca', instalado: instalado, inset: { b: insetBaixo() }, sessao: ss && ss.o === ev.origin ? { token: ss.t, user: ss.u } : null }); }
+  if (m.tipo === 'app-pronto') { setTimeout(revelar, 2500); var ss = lerSessao(); return paraApp({ tipo: 'casca', instalado: instalado, inset: { b: insetBaixo() }, rota: lerRota(), sessao: ss && ss.o === ev.origin ? { token: ss.t, user: ss.u } : null }); }
+  if (m.tipo === 'pintou') return revelar();
+  if (m.tipo === 'rota') return gravarRota(m.rota);
   if (m.tipo === 'sessao') return guardarSessao(m, ev.origin);
   if (m.tipo === 'estado') { estado = m; if (!m.logado) esconder(); return decidir(); }
   if (m.tipo === 'inscrito') { if (m.ok) esconder(); }
