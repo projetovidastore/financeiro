@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Financeiro">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src https://script.google.com https://*.googleusercontent.com; connect-src 'self'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -69,7 +69,7 @@ body.pronto #carga{opacity:0}
 <script>
 (function () {
 'use strict';
-var APP = 'https://script.google.com/macros/s/AKfycbyU_MshIMAE7JlRoEnONx-KEUTc7_pPE63TsSKaU8rKf7tW5EVfoRKlb7Bld9oax8-3sg/exec';
+var APP = 'app.html';   // o app mora aqui ao lado; os dados, no Supabase
 var $ = function (id) { return document.getElementById(id); };
 function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function gravar(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -84,10 +84,7 @@ function guardarSessao(m, origem) {
     gravar('pvf_casca_sessao', JSON.stringify({ t: m.token, o: origem, u: { id: String(u.id), nome: String(u.nome || '').slice(0, 120), papel: String(u.papel), email: String(u.email || '').slice(0, 200) } }));
   } catch (e) { }
 }
-// Conta Google (só para quem tem várias logadas): ?u=email na 1ª abertura fica guardado.
-var u = new URLSearchParams(location.search).get('u');
-if (u && /^[^@\s]+@[^@\s]+$/.test(u)) gravar('pvf_casca_u', u); else u = ler('pvf_casca_u');
-var URL_APP = APP + (u ? '?authuser=' + encodeURIComponent(u) : '');
+var URL_APP = APP + '?v=4e004a2f6b';
 $('app').src = URL_APP;
 
 var instalado = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -154,11 +151,11 @@ function decidir() {
 }
 window.addEventListener('message', function (ev) {
   var m = ev.data;
-  if (!/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com$/.test(ev.origin) || !m || m.pvf !== 1) return;
+  if (ev.origin !== location.origin || !m || m.pvf !== 1) return;
   try { if (!ev.source || ev.source.top !== window) return; } catch (e) { return; }   // v30: só o app que está DENTRO desta moldura
   appJanela = ev.source; appOrigem = ev.origin;
   if (!appRespondeu) { appRespondeu = true; naoPadrao(); if (!estado) esconder(); }
-  if (m.tipo === 'app-pronto') { setTimeout(revelar, 2500); var ss = lerSessao(); return paraApp({ tipo: 'casca', instalado: instalado, inset: { b: insetBaixo() }, rota: lerRota(), sessao: ss && ss.o === ev.origin ? { token: ss.t, user: ss.u } : null }); }
+  if (m.tipo === 'app-pronto') { setTimeout(revelar, 2500); var ss = lerSessao(); return paraApp({ tipo: 'casca', instalado: instalado, inset: { b: insetBaixo() }, rota: lerRota(), sessao: ss && (ss.o === ev.origin || /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com$/.test(ss.o)) ? { token: ss.t, user: ss.u } : null }); }
   if (m.tipo === 'pintou') return revelar();
   if (m.tipo === 'rota') return gravarRota(m.rota);
   if (m.tipo === 'sessao') return guardarSessao(m, ev.origin);
