@@ -84,7 +84,7 @@ function guardarSessao(m, origem) {
     gravar('pvf_casca_sessao', JSON.stringify({ t: m.token, o: origem, u: { id: String(u.id), nome: String(u.nome || '').slice(0, 120), papel: String(u.papel), email: String(u.email || '').slice(0, 200) } }));
   } catch (e) { }
 }
-var URL_APP = APP + '?v=ff288aa3c0';
+var URL_APP = APP + '?v=20e467599b';
 $('app').src = URL_APP;
 
 var instalado = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
